@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171923">
+<title>قد إيه تعرفني؟</title>
+<style>
+:root{--bg:#171923;--panel:#222633;--panel2:#2b3040;--yellow:#f5c542;--teal:#35b8a5;--white:#f3f4f6;--muted:#aeb4c2;--coral:#ff8066}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#292d3d 0,#171923 48%);color:var(--white);font-family:Tahoma,Arial,sans-serif;min-height:100vh}
+.wrap{width:min(720px,92%);margin:auto;padding:24px 0 50px}.brand{text-align:center;margin:12px 0 22px}.brand .logo{font-size:48px}.brand h1{color:var(--yellow);font-size:clamp(27px,6vw,40px);margin:8px 0}.brand p{color:var(--muted);margin:0}
+.card{background:rgba(34,38,51,.96);border:1px solid #393f51;border-radius:22px;padding:22px;margin:16px 0;box-shadow:0 14px 38px #0003}
+h2{margin:0 0 14px;font-size:23px}h3{margin:0 0 10px}.muted{color:var(--muted);line-height:1.8}.field{display:block;width:100%;padding:14px 15px;border:1px solid #454c60;border-radius:13px;background:#171b26;color:white;font:inherit;margin:8px 0 14px;outline:none}.field:focus{border-color:var(--yellow)}
+.btn{border:0;border-radius:14px;padding:14px 18px;font:700 16px Tahoma;cursor:pointer;background:var(--yellow);color:#242424;width:100%;margin-top:8px}.btn.secondary{background:var(--panel2);color:var(--white);border:1px solid #4a5062}.btn.teal{background:var(--teal);color:#102321}.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px}.row>*{flex:1}.hidden{display:none!important}.question{padding:16px;background:#191e2a;border:1px solid #3b4255;border-radius:16px;margin:12px 0}.question strong{display:block;margin-bottom:12px}.choices{display:grid;grid-template-columns:1fr 1fr;gap:9px}.choice{border:1px solid #4a5062;border-radius:12px;padding:12px;text-align:center;cursor:pointer;background:#272d3b}.choice.selected{border-color:var(--yellow);background:#4a4024;color:#fff}.choice input{display:none}.small{font-size:13px;color:var(--muted)}.progress{height:8px;background:#3a4050;border-radius:20px;overflow:hidden;margin:12px 0}.progress span{display:block;height:100%;background:var(--yellow);width:0}.score{font-size:52px;color:var(--yellow);font-weight:bold;text-align:center}.result-row{padding:12px;border-bottom:1px solid #3a4050;line-height:1.8}.tag{display:inline-block;background:#3b422e;color:#e8d58d;padding:5px 9px;border-radius:20px;font-size:12px}
+a{color:var(--yellow)}.notice{background:#332d1d;border:1px solid #66572b;padding:12px;border-radius:12px;color:#f6e3a2;line-height:1.7}.foot{text-align:center;color:#858c9c;font-size:12px;margin-top:24px}
+@media(max-width:520px){.card{padding:17px}.row{flex-direction:column}.choices{gap:7px}.choice{font-size:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="brand"><div class="logo">🧠✨</div><h1>قد إيه تعرفني؟</h1><p>اختبر أصحابك… وبعدها اعمل اختبارك وخليهم يحتاروا!</p></header>
+
+  <section id="home" class="card">
+    <h2>أهلاً بيك 👋</h2>
+    <p class="muted">جاوب على أسئلة صاحبك، شوف نتيجتك من 10، وبعدها اعمل اختبار خاص بيك وابعته لأصحابك.</p>
+    <div id="homeTestInfo" class="notice hidden"></div>
+    <label for="playerName">اكتب اسمك</label><input id="playerName" class="field" maxlength="35" placeholder="اسمك اللي هيظهر لصاحب الاختبار">
+    <button id="startBtn" class="btn">ابدأ الاختبار 🎮</button>
+    <button id="createBtn" class="btn secondary">اعمل اختبارك الخاص ✨</button>
+    <button id="dashboardBtn" class="btn secondary hidden">شوف نتائج اختباري</button>
+  </section>
+
+  <section id="quiz" class="card hidden">
+    <div class="row" style="align-items:center"><h2 id="quizTitle">اختبار صاحبي</h2><span id="qCounter" class="tag">1 / 10</span></div>
+    <div class="progress"><span id="progressBar"></span></div>
+    <div id="questions"></div>
+    <button id="submitBtn" class="btn">اعرف نتيجتي 🎯</button>
+  </section>
+
+  <section id="result" class="card hidden">
+    <h2 style="text-align:center">نتيجتك يا بطل! 🎉</h2>
+    <div id="score" class="score">0 / 10</div>
+    <p id="resultText" class="muted" style="text-align:center"></p>
+    <button id="makeOwnBtn" class="btn">دلوقتي اعمل اختبارك أنت ✨</button>
+    <button id="shareResultBtn" class="btn secondary">شارك نتيجتك</button>
+    <button id="homeBtn" class="btn secondary">الصفحة الرئيسية</button>
+  </section>
+
+  <section id="builder" class="card hidden">
+    <h2>اعمل اختبارك الخاص ✍️</h2>
+    <p class="muted">اكتب سؤالين اختيار لكل سؤال، وحدد الإجابة الصح. تقدر تعدّل كل الأمثلة.</p>
+    <label>اسمك أو لقبك</label><input id="ownerName" class="field" maxlength="35" placeholder="مثلاً: إسلام">
+    <div id="builderQuestions"></div>
+    <button id="saveTestBtn" class="btn">احفظ الاختبار وطلع اللينك 🔗</button>
+    <button id="cancelBuilderBtn" class="btn secondary">رجوع</button>
+  </section>
+
+  <section id="created" class="card hidden">
+    <h2>اختبارك جاهز! 🚀</h2>
+    <p class="muted">انسخ لينك اللعب وانشره في ستوري واتساب. احتفظ برابط لوحة النتائج عندك.</p>
+    <label>لينك الاختبار</label><input id="playLink" class="field" readonly>
+    <button id="copyPlayBtn" class="btn">انسخ لينك الاختبار</button>
+    <button id="whatsAppBtn" class="btn teal">انشر على واتساب</button>
+    <label style="margin-top:16px;display:block">رابط لوحة النتائج الخاصة بيك</label><input id="dashboardLink" class="field" readonly>
+    <button id="copyDashBtn" class="btn secondary">انسخ رابط لوحة النتائج</button>
+    <p class="small">مهم: رابط لوحة النتائج سري. ما تبعتوش لحد؛ أي شخص معاه الرابط يقدر يشوف النتائج.</p>
+    <button id="goDashBtn" class="btn secondary">افتح النتائج</button>
+  </section>
+
+  <section id="dashboard" class="card hidden">
+    <h2>نتائج اختبارك 📊</h2><p id="dashSubtitle" class="muted"></p>
+    <div id="resultsList"></div>
+    <button id="refreshBtn" class="btn secondary">تحديث النتائج</button>
+    <button id="shareAgainBtn" class="btn">مشاركة اختبارك</button>
+    <button id="backHomeBtn" class="btn secondary">رجوع للرئيسية</button>
+  </section>
+  <div id="status" class="small" role="status" style="text-align:center;min-height:24px"></div>
+  <footer class="foot">لعبة خفيفة بينك وبين أصحابك ❤️</footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// 1) ضع بيانات مشروع Supabase هنا بعد إنشائه:
+const SUPABASE_URL = "PASTE_SUPABASE_PROJECT_URL";
+const SUPABASE_ANON_KEY = "PASTE_SUPABASE_ANON_PUBLIC_KEY";
+
+const sbReady = SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith("PASTE_");
+const db = sbReady ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+const $ = id => document.getElementById(id);
+const sections = ["home","quiz","result","builder","created","dashboard"];
+let currentTest = null, currentAnswers = [], lastResult = null, currentOwnerToken = null, currentSlug = null;
+const sample = [
+ ["بحب آكل إيه؟","مكرونة بالبشاميل","بيتزا",0],
+ ["بحب ألعب رياضة إيه؟","كرة القدم","كرة السلة",0],
+ ["في وقت فراغي بفضل إيه؟","أنام كتير","أخرج أتمشى",0],
+ ["بحب ألعب إيه؟","بلايستيشن","ألعاب الموبايل",0],
+ ["أفضل أشرب إيه؟","عصير مانجا","عصير فراولة",0],
+ ["بحب أقضي الإجازة إزاي؟","أسافر وأغيّر جو","أقعد في البيت",0],
+ ["بفضل أنهي وقت؟","السهر","الصحيان بدري",0],
+ ["بحب أروح فين؟","البحر","المول",0],
+ ["لما أكون فاضي بفضل؟","أتفرج على فيلم","أقرأ كتاب",0],
+ ["بحب أسمع؟","أغاني","بودكاست",0]
+];
+function show(id){sections.forEach(s=>$(s).classList.toggle("hidden",s!==id));$("status").textContent="";window.scrollTo({top:0,behavior:"smooth"});}
+function say(t){$("status").textContent=t;}
+function getSlug(){return new URLSearchParams(location.search).get("t");}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function buildBuilder(){
+ $("builderQuestions").innerHTML=sample.map((q,i)=>`<div class="question"><strong>السؤال ${i+1}</strong><input class="field bq" maxlength="120" value="${escapeHtml(q[0])}" placeholder="السؤال"><div class="row"><input class="field ba" maxlength="70" value="${escapeHtml(q[1])}" placeholder="الاختيار الأول"><input class="field bb" maxlength="70" value="${escapeHtml(q[2])}" placeholder="الاختيار الثاني"></div><div class="small">الإجابة الصحيحة:</div><div class="choices"><label class="choice selected"><input type="radio" name="correct${i}" value="0" checked> الاختيار الأول</label><label class="choice"><input type="radio" name="correct${i}" value="1"> الاختيار الثاني</label></div></div>`).join("");
+ document.querySelectorAll(".choice").forEach(el=>el.addEventListener("click",()=>{let group=el.parentElement;group.querySelectorAll(".choice").forEach(x=>x.classList.remove("selected"));el.classList.add("selected");el.querySelector("input").checked=true;}));
+}
+function collectBuilder(){
+ const qs=[...document.querySelectorAll("#builderQuestions .question")];
+ return qs.map((el,i)=>({question:el.querySelector(".bq").value.trim(),a:el.querySelector(".ba").value.trim(),b:el.querySelector(".bb").value.trim(),correct:Number(el.querySelector(`input[name="correct${i}"]:checked`).value)}));
+}
+function renderQuiz(test){
+ currentTest=test;currentAnswers=Array(10).fill(null);
+ $("quizTitle").textContent="اختبار "+test.owner_name;
+ $("qCounter").textContent="10 أسئلة";
+ $("questions").innerHTML=test.questions.map((q,i)=>`<div class="question"><strong>${i+1}. ${escapeHtml(q.question)}</strong><div class="choices"><label class="choice" data-q="${i}" data-v="0">${escapeHtml(q.a)}</label><label class="choice" data-q="${i}" data-v="1">${escapeHtml(q.b)}</label></div></div>`).join("");
+ document.querySelectorAll("#questions .choice").forEach(el=>el.addEventListener("click",()=>{const i=+el.dataset.q,v=+el.dataset.v;currentAnswers[i]=v;document.querySelectorAll(`.choice[data-q="${i}"]`).forEach(x=>x.classList.remove("selected"));el.classList.add("selected");$("progressBar").style.width=(currentAnswers.filter(x=>x!==null).length*10)+"%";}));
+ show("quiz");
+}
+async function loadTest(){
+ const slug=getSlug();if(!slug)return;
+ if(!db){$("homeTestInfo").classList.remove("hidden");$("homeTestInfo").textContent="الموقع لسه محتاج ربط Supabase. اتبع خطوات ملف التعليمات الأول.";return;}
+ const {data,error}=await db.rpc("get_quiz",{p_slug:slug});
+ if(error||!data){say("مش قادرين نفتح الاختبار. راجع اللينك أو حاول تاني.");return;}
+ currentSlug=slug;renderQuiz(data);$("home").classList.add("hidden");
+}
+async function createTest(){
+ if(!db){say("قبل النشر لازم تربط الموقع بـ Supabase. افتح ملف README.");return;}
+ const name=$("ownerName").value.trim(),questions=collectBuilder();
+ if(!name){say("اكتب اسمك الأول.");return;}
+ if(questions.some(q=>!q.question||!q.a||!q.b)){say("كمّل كل الأسئلة والاختيارات العشرة.");return;}
+ $("saveTestBtn").disabled=true;
+ const {data,error}=await db.rpc("create_quiz",{p_owner_name:name,p_questions:questions});
+ $("saveTestBtn").disabled=false;
+ if(error||!data){say("حصلت مشكلة أثناء الحفظ: "+(error?.message||"حاول مرة تانية"));return;}
+ currentSlug=data.slug;currentOwnerToken=data.owner_token;
+ localStorage.setItem("quiz_owner_"+data.slug,data.owner_token);
+ const base=location.origin+location.pathname;
+ $("playLink").value=base+"?t="+data.slug;
+ $("dashboardLink").value=base+"?dashboard="+data.slug+"#"+data.owner_token;
+ show("created");
+}
+async function submitQuiz(){
+ const name=$("playerName").value.trim();
+ if(!name){say("اكتب اسمك عشان صاحب الاختبار يعرف نتيجتك.");return;}
+ if(currentAnswers.some(x=>x===null)){say("جاوب على الأسئلة العشرة الأول.");return;}
+ const score=currentAnswers.reduce((n,a,i)=>n+(a===currentTest.questions[i].correct?1:0),0);
+ const answers=currentAnswers.map((v,i)=>({question:currentTest.questions[i].question,selected:v===0?currentTest.questions[i].a:currentTest.questions[i].b,correct:v===currentTest.questions[i].correct}));
+ const {data,error}=await db.rpc("submit_quiz_result",{p_slug:currentSlug,p_player_name:name,p_score:score,p_answers:answers});
+ if(error){say("مقدرناش نحفظ النتيجة: "+error.message);return;}
+ lastResult={score,name};$("score").textContent=score+" / 10";
+ $("resultText").textContent=score===10?"عاش! أنت تعرف صاحبك جدًا 🔥":score>=7?"جامد جدًا، واضح إنك تعرفه كويس! 😍":score>=4?"مش بطال، محتاج تعرفه أكتر شوية 😄":"واضح إن لسه قدامك كتير تعرفه عنه 😂";
+ show("result");
+}
+async function openDashboard(slug,token){
+ if(!db){say("اربط Supabase الأول.");return;}
+ if(!token){say("رابط لوحة النتائج غير صحيح أو مفيهوش مفتاح الدخول.");return;}
+ const {data,error}=await db.rpc("get_quiz_results",{p_slug:slug,p_owner_token:token});
+ if(error||!data){say("مش قادرين نفتح النتائج. استخدم رابط لوحة النتائج الأصلي.");return;}
+ currentSlug=slug;currentOwnerToken=token;
+ $("dashSubtitle").textContent=`اختبار ${data.owner_name} — عدد المشاركات: ${data.results.length}`;
+ $("resultsList").innerHTML=data.results.length?data.results.map((r,i)=>`<div class="result-row"><b>${i+1}. ${escapeHtml(r.player_name)}</b> <span class="tag">${r.score} / 10</span><details><summary>عرض الإجابات</summary>${r.answers.map((a,j)=>`<div class="small">${j+1}. ${escapeHtml(a.question)}<br>إجابته: ${escapeHtml(a.selected)}<br>الصح: ${a.is_correct?"نفس الإجابة ✅":"إجابة مختلفة ❌"}</div>`).join("<hr>")}</details></div>`).join(""):"لسه محدش لعب اختبارك. انشر اللينك واستنى أصحابك ❤️";
+ show("dashboard");
+}
+$("startBtn").onclick=()=>{if(currentTest)show("quiz");else say("افتح لينك اختبار صاحبك أو اعمل اختبار جديد.");};
+$("createBtn").onclick=()=>{buildBuilder();show("builder");};
+$("saveTestBtn").onclick=createTest;
+$("cancelBuilderBtn").onclick=()=>show("home");
+$("submitBtn").onclick=submitQuiz;
+$("makeOwnBtn").onclick=()=>{buildBuilder();show("builder");};
+$("homeBtn").onclick=()=>show("home");
+$("shareResultBtn").onclick=()=>{const t=`أنا جبت ${lastResult.score} من 10 في اختبار قد إيه تعرفني؟ 😎`;if(navigator.share)navigator.share({text:t});else navigator.clipboard.writeText(t).then(()=>say("تم نسخ النتيجة."));};
+$("copyPlayBtn").onclick=()=>navigator.clipboard.writeText($("playLink").value).then(()=>say("اتنسخ لينك الاختبار."));
+$("copyDashBtn").onclick=()=>navigator.clipboard.writeText($("dashboardLink").value).then(()=>say("اتنسخ رابط لوحة النتائج. احتفظ بيه لنفسك."));
+$("whatsAppBtn").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent("يلا شوف إنت تعرفني قد إيه 😎 "+$("playLink").value),"_blank");
+$("goDashBtn").onclick=()=>openDashboard(currentSlug,currentOwnerToken);
+$("refreshBtn").onclick=()=>openDashboard(currentSlug,currentOwnerToken);
+$("shareAgainBtn").onclick=()=>{navigator.clipboard.writeText(location.origin+location.pathname+"?t="+currentSlug).then(()=>say("اتنسخ لينك الاختبار."));};
+$("backHomeBtn").onclick=()=>show("home");
+$("dashboardBtn").onclick=()=>{const s=getSlug(),t=localStorage.getItem("quiz_owner_"+s);openDashboard(s,t);};
+(async()=>{
+ if(!sbReady){say("نسخة تجريبية: اربط Supabase حسب ملف التعليمات لتفعيل إنشاء الاختبارات وحفظ النتائج.");}
+ const slug=getSlug();
+ if(slug)await loadTest();
+ const dash=new URLSearchParams(location.search).get("dashboard");
+ if(dash){const token=location.hash.slice(1)||localStorage.getItem("quiz_owner_"+dash);await openDashboard(dash,token);}
+})();
+</script>
+</body>
+</html>
